@@ -19,6 +19,8 @@ psql -U postgres -c "CREATE DATABASE crm_db;"
 cd server
 cp .env.example .env        # then edit DATABASE_URL and JWT_SECRET
 npm install
+npx prisma migrate deploy   # or: npm run prisma:migrate (dev)
+npm run prisma:seed
 npm run dev                 # http://localhost:5000/api/health
 
 # 3. Client (new terminal)
@@ -34,6 +36,15 @@ npm run dev                 # http://localhost:5173
 | `npm run build` / `npm start` | Compile and run production build |
 | `npm test` | Run Jest tests |
 | `npm run typecheck` | TypeScript check |
+
+## Seeded demo accounts
+
+| Account | Email | Password | Status |
+|---|---|---|---|
+| Admin | `admin@crm.test` | `ChangeMe@123` | Active |
+| Sara | `sara.khan@crm.test` | `Rep@12345` | Active |
+| Ali | `ali.raza@crm.test` | `Rep@12345` | Active |
+| Maya | `maya.ahmed@crm.test` | `Rep@12345` | Inactive |
 
 ## Environment variables
 See `server/.env.example`. Never commit a real `.env`.

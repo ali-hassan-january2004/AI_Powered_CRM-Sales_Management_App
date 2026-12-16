@@ -25,7 +25,8 @@ Set these in the API project's Vercel settings for Production:
 | Variable | Value |
 |---|---|
 | `NODE_ENV` | `production` |
-| `DATABASE_URL` | Production PostgreSQL connection string |
+| `DATABASE_URL` | Pooled Production PostgreSQL URL for API queries |
+| `DIRECT_URL` | Direct Production PostgreSQL URL for Prisma migrations |
 | `JWT_SECRET` | Random secret with at least 32 characters |
 | `CLIENT_URL` | Exact client origin, such as `https://crm.example.com` |
 | `COOKIE_DOMAIN` | Shared parent, such as `.example.com` |

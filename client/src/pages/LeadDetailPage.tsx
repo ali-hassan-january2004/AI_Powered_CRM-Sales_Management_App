@@ -194,7 +194,16 @@ export default function LeadDetailPage() {
                 <div>
                   <div className="text-xs uppercase text-slate-400">Company</div>
                   <div className="font-medium text-slate-900">
-                    {lead.company ? lead.company.name : 'No company linked'}
+                    {lead.company && !lead.company.archivedAt ? (
+                      <Link
+                        to={`/companies/${lead.company.id}`}
+                        className="text-sky-700 hover:underline"
+                      >
+                        {lead.company.name}
+                      </Link>
+                    ) : (
+                      lead.company?.name ?? 'No company linked'
+                    )}
                   </div>
                   {lead.company?.industry && (
                     <div className="text-xs text-slate-500">{lead.company.industry}</div>
@@ -204,7 +213,16 @@ export default function LeadDetailPage() {
                 <div className="border-t pt-3">
                   <div className="text-xs uppercase text-slate-400">Contact</div>
                   <div className="font-medium text-slate-900">
-                    {lead.contact ? lead.contact.name : 'No contact linked'}
+                    {lead.contact && !lead.contact.archivedAt ? (
+                      <Link
+                        to={`/contacts/${lead.contact.id}`}
+                        className="text-sky-700 hover:underline"
+                      >
+                        {lead.contact.name}
+                      </Link>
+                    ) : (
+                      lead.contact?.name ?? 'No contact linked'
+                    )}
                   </div>
                   {lead.contact?.email && (
                     <div className="text-xs text-slate-500">{lead.contact.email}</div>

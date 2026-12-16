@@ -103,6 +103,9 @@ default if unset.
 ## Environment variables
 See `server/.env.example`. Never commit a real `.env`.
 
+For Vercel project setup, production cookie configuration, and migration steps,
+see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 ## Branching
 Feature branches -> PR into `develop` -> `develop` merged into `main` at release.
 

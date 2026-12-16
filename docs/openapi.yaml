@@ -26,6 +26,13 @@ paths:
       summary: Check API health
       responses:
         '200': { description: API is available }
+  /health/db:
+    get:
+      tags: [Health]
+      summary: Check database connectivity
+      responses:
+        '200': { description: API and database are available }
+        '503': { description: Database is unavailable }
   /auth/login:
     post:
       tags: [Auth]

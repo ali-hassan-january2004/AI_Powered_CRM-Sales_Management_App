@@ -11,6 +11,7 @@ const baseCookieOptions: CookieOptions = {
   sameSite: 'lax',
   secure: env.NODE_ENV === 'production',
   path: '/',
+  ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
 };
 
 export const login = asyncHandler(async (req, res) => {

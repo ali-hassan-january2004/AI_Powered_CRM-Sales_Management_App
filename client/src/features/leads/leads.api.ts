@@ -73,6 +73,11 @@ export async function getLead(id: string) {
   return res.data.data;
 }
 
+export async function generateLeadSummary(id: string) {
+  const res = await api.post<ApiSuccess<{ summary: string }>>(`/leads/${id}/ai-summary`);
+  return res.data.data.summary;
+}
+
 export async function createLead(payload: LeadPayload) {
   const res = await api.post<ApiSuccess<Lead>>('/leads', payload);
   return res.data.data;

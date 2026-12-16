@@ -4,6 +4,8 @@ import { AuthUser } from '../../middleware/authenticate';
 import { AppError } from '../../utils/AppError';
 import { assertCanAccess, isAdmin, ownerScope } from '../../utils/ownership';
 import { buildMeta, buildPagination } from '../../utils/pagination';
+import { buildLeadSummaryPrompts } from '../ai/ai.prompts';
+import { generateAiText } from '../ai/ai.provider';
 import { CreateLeadInput, ListLeadsQuery, UpdateLeadInput } from './leads.schemas';
 import { leadsRepository } from './leads.repository';
 
@@ -85,6 +87,21 @@ export async function getLead(actor: AuthUser, id: string) {
   if (!lead) throw AppError.notFound('Lead not found');
   assertCanAccess(actor, lead.ownerId);
   return lead;
+}
+
+export async function generateLeadSummary(actor: AuthUser, id: string) {
+  const lead = await getLead(actor, id);
+  const prompts = buildLeadSummaryPrompts({
+    name: lead.name,
+    status: lead.status,
+    source: lead.source,
+    priority: lead.priority,
+    notes: lead.notes,
+    company: lead.company
+      ? { name: lead.company.name, industry: lead.company.industry }
+      : null,
+  });
+  return generateAiText(prompts);
 }
 
 export async function createLead(actor: AuthUser, input: CreateLeadInput) {

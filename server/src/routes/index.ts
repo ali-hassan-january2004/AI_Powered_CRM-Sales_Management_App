@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { authRouter } from '../modules/auth/auth.routes';
+import { companiesRouter } from '../modules/companies/companies.routes';
+import { contactsRouter } from '../modules/contacts/contacts.routes';
 import { leadsRouter } from '../modules/leads/leads.routes';
 import { usersRouter } from '../modules/users/users.routes';
 import { healthRouter } from './health.routes';
@@ -10,3 +12,5 @@ apiRouter.use('/health', healthRouter);
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/users', usersRouter);
 apiRouter.use('/leads', leadsRouter);
+apiRouter.use('/companies', companiesRouter);
+apiRouter.use('/contacts', contactsRouter);

@@ -36,6 +36,107 @@ export interface ContactRef {
   archivedAt: string | null;
 }
 
+export interface Company {
+  id: string;
+  name: string;
+  website: string | null;
+  industry: string | null;
+  createdById: string;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: UserRef;
+  _count: {
+    contacts: number;
+    leads: number;
+  };
+}
+
+export interface CompanyDetail {
+  id: string;
+  name: string;
+  website: string | null;
+  industry: string | null;
+  createdById: string;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: UserRef;
+  contacts: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    createdById: string;
+  }[];
+  leads: {
+    id: string;
+    name: string;
+    email: string;
+    status: LeadStatus;
+    priority: Priority;
+    owner: { id: string; name: string } | null;
+  }[];
+  deals: {
+    id: string;
+    title: string;
+    value: string;
+    stage: string;
+    owner: { id: string; name: string };
+  }[];
+}
+
+export interface Contact {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  companyId: string | null;
+  createdById: string;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  company: {
+    id: string;
+    name: string;
+    industry: string | null;
+    archivedAt: string | null;
+  } | null;
+  createdBy: UserRef;
+  _count: {
+    leads: number;
+  };
+}
+
+export interface ContactDetail {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  companyId: string | null;
+  createdById: string;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  company: CompanyRef | null;
+  createdBy: UserRef;
+  leads: {
+    id: string;
+    name: string;
+    email: string;
+    status: LeadStatus;
+    priority: Priority;
+    owner: { id: string; name: string } | null;
+  }[];
+  deals: {
+    id: string;
+    title: string;
+    value: string;
+    stage: string;
+    owner: { id: string; name: string };
+  }[];
+}
+
 export interface Lead {
   id: string;
   name: string;

@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
+import { listCompanies } from '../companies/companies.api';
+import { listContacts } from '../contacts/contacts.api';
 import type { Lead, LeadSource, LeadStatus, Priority, User } from '../../types';
 import { LEAD_SOURCES, LEAD_STATUSES, PRIORITIES, type LeadPayload } from './leads.api';
 
@@ -31,8 +34,20 @@ export default function LeadForm({
   const [source, setSource] = useState<LeadSource>(initialLead?.source ?? 'OTHER');
   const [status, setStatus] = useState<LeadStatus>(initialLead?.status ?? 'NEW');
   const [priority, setPriority] = useState<Priority>(initialLead?.priority ?? 'MEDIUM');
+  const [companyId, setCompanyId] = useState<string>(initialLead?.companyId ?? '');
+  const [contactId, setContactId] = useState<string>(initialLead?.contactId ?? '');
   const [ownerId, setOwnerId] = useState<string>(initialLead?.ownerId ?? (isAdmin ? '' : actor?.id ?? ''));
   const [notes, setNotes] = useState(initialLead?.notes ?? '');
+
+  const companiesQuery = useQuery({
+    queryKey: ['companies', 'options'],
+    queryFn: async () => (await listCompanies({ page: 1, limit: 100 })).data,
+  });
+
+  const contactsQuery = useQuery({
+    queryKey: ['contacts', 'options'],
+    queryFn: async () => (await listContacts({ page: 1, limit: 100 })).data,
+  });
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -43,6 +58,8 @@ export default function LeadForm({
       source,
       status,
       priority,
+      companyId: companyId === '' ? null : companyId,
+      contactId: contactId === '' ? null : contactId,
       notes: notes.trim() === '' ? null : notes.trim(),
     };
 
@@ -135,6 +152,38 @@ export default function LeadForm({
             {PRIORITIES.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-slate-600">Company</label>
+          <select
+            value={companyId}
+            onChange={(e) => setCompanyId(e.target.value)}
+            className="w-full rounded-md border bg-white px-3 py-2 text-sm"
+          >
+            <option value="">No company</option>
+            {(companiesQuery.data ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-slate-600">Contact</label>
+          <select
+            value={contactId}
+            onChange={(e) => setContactId(e.target.value)}
+            className="w-full rounded-md border bg-white px-3 py-2 text-sm"
+          >
+            <option value="">No contact</option>
+            {(contactsQuery.data ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
               </option>
             ))}
           </select>

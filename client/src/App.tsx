@@ -6,6 +6,8 @@ import CompanyDetailPage from './pages/CompanyDetailPage';
 import ContactDetailPage from './pages/ContactDetailPage';
 import ContactsPage from './pages/ContactsPage';
 import DashboardPage from './pages/DashboardPage';
+import DealDetailPage from './pages/DealDetailPage';
+import DealsPage from './pages/DealsPage';
 import ForbiddenPage from './pages/ForbiddenPage';
 import LeadDetailPage from './pages/LeadDetailPage';
 import LeadsPage from './pages/LeadsPage';
@@ -23,6 +25,8 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="leads" element={<LeadsPage />} />
           <Route path="leads/:id" element={<LeadDetailPage />} />
+          <Route path="deals" element={<DealsPage />} />
+          <Route path="deals/:id" element={<DealDetailPage />} />
           <Route path="companies" element={<CompaniesPage />} />
           <Route path="companies/:id" element={<CompanyDetailPage />} />
           <Route path="contacts" element={<ContactsPage />} />

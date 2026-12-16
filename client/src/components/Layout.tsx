@@ -27,6 +27,9 @@ export default function Layout() {
             <NavLink to="/leads" className={linkClass}>
               Leads
             </NavLink>
+            <NavLink to="/deals" className={linkClass}>
+              Deals
+            </NavLink>
             <NavLink to="/companies" className={linkClass}>
               Companies
             </NavLink>

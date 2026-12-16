@@ -207,7 +207,12 @@ export default function ContactDetailPage() {
               {contact.deals.map((deal) => (
                 <li key={deal.id} className="flex items-center justify-between py-2.5">
                   <div>
-                    <span className="font-medium text-slate-900">{deal.title}</span>
+                    <Link
+                      to={`/deals/${deal.id}`}
+                      className="font-medium text-slate-900 hover:underline"
+                    >
+                      {deal.title}
+                    </Link>
                     <div className="text-xs text-slate-500">Owner: {deal.owner.name}</div>
                   </div>
                   <div className="text-right">

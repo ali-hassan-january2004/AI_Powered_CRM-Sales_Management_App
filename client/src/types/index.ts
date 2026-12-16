@@ -3,6 +3,13 @@ export type Role = 'ADMIN' | 'SALES_REP';
 export type LeadStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'CONVERTED' | 'LOST';
 export type LeadSource = 'WEBSITE' | 'REFERRAL' | 'SOCIAL_MEDIA' | 'OTHER';
 export type Priority = 'LOW' | 'MEDIUM' | 'HIGH';
+export type DealStage =
+  | 'NEW_OPPORTUNITY'
+  | 'IN_DISCUSSION'
+  | 'PROPOSAL'
+  | 'NEGOTIATION'
+  | 'WON'
+  | 'LOST';
 
 export interface User {
   id: string;
@@ -164,6 +171,38 @@ export interface PageMeta {
   limit: number;
   total: number;
   totalPages: number;
+}
+
+export interface DealStageHistoryEntry {
+  id: string;
+  fromStage: DealStage | null;
+  toStage: DealStage;
+  changedAt: string;
+  changedBy: UserRef;
+}
+
+export interface Deal {
+  id: string;
+  title: string;
+  value: string;
+  expectedCloseDate: string | null;
+  stage: DealStage;
+  closedAt: string | null;
+  leadId: string;
+  companyId: string | null;
+  contactId: string | null;
+  ownerId: string;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  owner: UserRef;
+  lead: { id: string; name: string; email: string; status: LeadStatus };
+  company: { id: string; name: string; archivedAt: string | null } | null;
+  contact: { id: string; name: string; email: string | null; archivedAt: string | null } | null;
+}
+
+export interface DealDetail extends Deal {
+  stageHistory: DealStageHistoryEntry[];
 }
 
 export interface ApiSuccess<T> {

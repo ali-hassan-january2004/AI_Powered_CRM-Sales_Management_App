@@ -11,6 +11,7 @@ export type DealStage =
   | 'WON'
   | 'LOST';
 export type TaskStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
+export type ActivityType = 'NOTE' | 'CALL' | 'EMAIL' | 'MEETING';
 
 export interface User {
   id: string;
@@ -224,6 +225,17 @@ export interface Task {
   lead: { id: string; name: string; email: string } | null;
   contact: { id: string; name: string; email: string | null } | null;
   deal: { id: string; title: string; stage: DealStage } | null;
+}
+
+export interface Activity {
+  id: string;
+  type: ActivityType;
+  content: string;
+  leadId: string | null;
+  dealId: string | null;
+  authorId: string;
+  createdAt: string;
+  author: UserRef;
 }
 
 export interface ApiSuccess<T> {

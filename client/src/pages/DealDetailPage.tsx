@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import ActivityPanel from '../features/activities/ActivityPanel';
 import { useAuth } from '../features/auth/useAuth';
 import {
   ALLOWED_NEXT_STAGES,
@@ -259,6 +260,10 @@ export default function DealDetailPage() {
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <ActivityPanel dealId={deal.id} />
           </div>
         </div>
       )}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import ActivityPanel from '../features/activities/ActivityPanel';
 import { useAuth } from '../features/auth/useAuth';
 import {
   archiveLead,
@@ -232,8 +233,12 @@ export default function LeadDetailPage() {
             </div>
 
             <div className="rounded-xl bg-white p-6 text-sm text-slate-500 shadow">
-              Activities, follow-up tasks, and AI lead tools will appear here in later phases.
+              AI lead summary and email drafting will appear here in Phase 6.
             </div>
+          </div>
+
+          <div className="md:col-span-3">
+            <ActivityPanel leadId={lead.id} />
           </div>
         </div>
       )}

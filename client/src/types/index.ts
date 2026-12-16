@@ -243,3 +243,39 @@ export interface ApiSuccess<T> {
   data: T;
   meta?: PageMeta;
 }
+
+export interface DashboardSummary {
+  dateRange: {
+    from: string | null;
+    to: string | null;
+  };
+  leads: {
+    total: number;
+    unassigned: number;
+    byStatus: Record<LeadStatus, number>;
+  };
+  deals: {
+    openCount: number;
+    pipelineValue: number;
+    wonCount: number;
+    wonValue: number;
+    lostCount: number;
+    byStage: Record<DealStage, number>;
+  };
+  tasks: {
+    pending: number;
+    overdue: number;
+    upcoming: number;
+    completed: number;
+  };
+  perRepSummary: {
+    rep: Pick<User, 'id' | 'name' | 'email' | 'isActive'>;
+    leadsCount: number;
+    openDealsCount: number;
+    pipelineValue: number;
+    wonDealsCount: number;
+    wonValue: number;
+    pendingTasksCount: number;
+    overdueTasksCount: number;
+  }[];
+}

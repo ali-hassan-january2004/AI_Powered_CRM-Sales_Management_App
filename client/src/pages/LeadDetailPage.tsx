@@ -7,6 +7,7 @@ import { useAuth } from '../features/auth/useAuth';
 import {
   archiveLead,
   formatLeadSource,
+  generateLeadSummary,
   getLead,
   updateLead,
   type LeadPayload,
@@ -15,6 +16,46 @@ import { LeadStatusBadge, PriorityBadge } from '../features/leads/LeadBadges';
 import LeadForm from '../features/leads/LeadForm';
 import { api, getErrorMessage } from '../lib/api';
 import type { ApiSuccess, User } from '../types';
+
+function LeadSummaryPanel({ leadId }: { leadId: string }) {
+  const summaryMutation = useMutation({
+    mutationFn: () => generateLeadSummary(leadId),
+  });
+
+  return (
+    <div className="space-y-3 rounded-xl bg-white p-6 shadow">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-medium text-slate-900">AI lead summary</h2>
+        <button
+          type="button"
+          disabled={summaryMutation.isPending}
+          onClick={() => summaryMutation.mutate()}
+          className="rounded-md border px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+        >
+          {summaryMutation.isPending
+            ? 'Generating...'
+            : summaryMutation.data
+              ? 'Regenerate'
+              : 'Generate summary'}
+        </button>
+      </div>
+      {summaryMutation.isError && (
+        <p role="alert" className="text-sm text-red-700">
+          {getErrorMessage(summaryMutation.error, 'Could not generate a lead summary.')}
+        </p>
+      )}
+      {summaryMutation.data ? (
+        <p className="whitespace-pre-wrap text-sm text-slate-600">{summaryMutation.data}</p>
+      ) : (
+        !summaryMutation.isError && (
+          <p className="text-sm text-slate-500">
+            Generate a concise summary from the lead&apos;s available details.
+          </p>
+        )
+      )}
+    </div>
+  );
+}
 
 export default function LeadDetailPage() {
   const { id = '' } = useParams();
@@ -232,9 +273,7 @@ export default function LeadDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-white p-6 text-sm text-slate-500 shadow">
-              AI lead summary and email drafting will appear here in Phase 6.
-            </div>
+            <LeadSummaryPanel key={lead.id} leadId={lead.id} />
           </div>
 
           <div className="md:col-span-3">

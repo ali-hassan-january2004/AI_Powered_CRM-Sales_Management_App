@@ -16,6 +16,11 @@ export const getById = asyncHandler(async (req, res) => {
   res.json({ success: true, data: lead });
 });
 
+export const generateSummary = asyncHandler(async (req, res) => {
+  const summary = await leadsService.generateLeadSummary(getAuthUser(req), req.params.id);
+  res.json({ success: true, data: { summary } });
+});
+
 export const create = asyncHandler(async (req, res) => {
   const lead = await leadsService.createLead(getAuthUser(req), req.body as CreateLeadInput);
   res.status(201).json({ success: true, data: lead });

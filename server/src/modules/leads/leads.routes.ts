@@ -11,6 +11,11 @@ leadsRouter.use(authenticate);
 
 leadsRouter.get('/', validate({ query: listLeadsQuerySchema }), leadsController.list);
 leadsRouter.post('/', validate({ body: createLeadSchema }), leadsController.create);
+leadsRouter.post(
+  '/:id/ai-summary',
+  validate({ params: idParamSchema }),
+  leadsController.generateSummary,
+);
 leadsRouter.get('/:id', validate({ params: idParamSchema }), leadsController.getById);
 leadsRouter.patch(
   '/:id',

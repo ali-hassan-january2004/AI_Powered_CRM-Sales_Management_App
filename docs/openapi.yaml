@@ -1,0 +1,638 @@
+openapi: 3.0.3
+info:
+  title: AI Powered CRM API
+  version: 1.0.0
+  description: |-
+    REST API for the CRM. Authenticated endpoints use the httpOnly JWT cookie
+    set by POST /api/auth/login. Sales reps are restricted to their own leads,
+    deals and tasks; administrators can access team records.
+servers:
+  - url: http://localhost:5000/api
+tags:
+  - name: Health
+  - name: Auth
+  - name: Users
+  - name: Leads
+  - name: Companies
+  - name: Contacts
+  - name: Deals
+  - name: Tasks
+  - name: Activities
+  - name: Dashboard
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Check API health
+      responses:
+        '200': { description: API is available }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and set the session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200': { description: Authenticated; sets an httpOnly cookie }
+        '401': { description: Invalid credentials }
+        '403': { description: Account is inactive }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Clear the session cookie
+      responses:
+        '200': { description: Session cleared }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the current user
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Current user }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /users:
+    get:
+      tags: [Users]
+      summary: List users (admin only)
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: isActive
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200': { description: Paginated users }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Users]
+      summary: Create a sales rep (admin only)
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, format: password, minLength: 8 }
+      responses:
+        '201': { description: Created sales rep }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Users]
+      summary: Get a user (admin only)
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: User }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Users]
+      summary: Update a user's name or email (admin only)
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+      responses:
+        '200': { description: Updated user }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /users/{id}/status:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Users]
+      summary: Activate or deactivate a sales rep (admin only)
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive: { type: boolean }
+      responses:
+        '200': { description: Updated status }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /leads:
+    get:
+      tags: [Leads]
+      summary: List and filter accessible leads
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - { name: search, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [NEW, CONTACTED, QUALIFIED, CONVERTED, LOST] } }
+        - { name: source, in: query, schema: { type: string, enum: [WEBSITE, REFERRAL, SOCIAL_MEDIA, OTHER] } }
+        - { name: priority, in: query, schema: { type: string, enum: [LOW, MEDIUM, HIGH] } }
+        - { name: ownerId, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/SortOrder'
+      responses:
+        '200': { description: Paginated leads }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Leads]
+      summary: Create a lead
+      description: Creating a QUALIFIED lead also creates an idempotent follow-up task.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string, nullable: true }
+                source: { type: string, enum: [WEBSITE, REFERRAL, SOCIAL_MEDIA, OTHER] }
+                status: { type: string, enum: [NEW, CONTACTED, QUALIFIED, CONVERTED, LOST] }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH] }
+                notes: { type: string, nullable: true }
+                ownerId: { type: string, format: uuid, nullable: true }
+                companyId: { type: string, format: uuid, nullable: true }
+                contactId: { type: string, format: uuid, nullable: true }
+      responses:
+        '201': { description: Created lead }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /leads/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Leads]
+      summary: Get a lead and related information
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Lead details }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Leads]
+      summary: Update a lead
+      description: Transitioning a lead to QUALIFIED creates one follow-up task.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string, nullable: true }
+                status: { type: string, enum: [NEW, CONTACTED, QUALIFIED, CONVERTED, LOST] }
+                source: { type: string, enum: [WEBSITE, REFERRAL, SOCIAL_MEDIA, OTHER] }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH] }
+                notes: { type: string, nullable: true }
+                ownerId: { type: string, format: uuid, nullable: true }
+                companyId: { type: string, format: uuid, nullable: true }
+                contactId: { type: string, format: uuid, nullable: true }
+      responses:
+        '200': { description: Updated lead }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Leads]
+      summary: Archive a lead
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Archived lead }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /leads/{id}/ai-summary:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Leads]
+      summary: Generate an AI summary for a lead
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Summary text }
+        '502': { description: AI provider error or invalid response }
+        '504': { description: AI provider timed out }
+  /leads/{id}/ai-email-draft:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Leads]
+      summary: Generate an editable email draft (not sent automatically)
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Draft subject and body }
+        '502': { description: AI provider error or invalid draft }
+        '504': { description: AI provider timed out }
+  /companies:
+    get:
+      tags: [Companies]
+      summary: List companies
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Paginated companies }
+    post:
+      tags: [Companies]
+      summary: Create a company
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                website: { type: string, nullable: true }
+                industry: { type: string, nullable: true }
+      responses:
+        '201': { description: Created company }
+  /companies/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Companies]
+      summary: Get company with related records
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Company details }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Companies]
+      summary: Update a company
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                website: { type: string, nullable: true }
+                industry: { type: string, nullable: true }
+      responses:
+        '200': { description: Updated company }
+    delete:
+      tags: [Companies]
+      summary: Archive a company
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Archived company }
+  /contacts:
+    get:
+      tags: [Contacts]
+      summary: List contacts
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Paginated contacts }
+    post:
+      tags: [Contacts]
+      summary: Create a contact
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email, nullable: true }
+                phone: { type: string, nullable: true }
+                companyId: { type: string, format: uuid, nullable: true }
+      responses:
+        '201': { description: Created contact }
+  /contacts/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Contacts]
+      summary: Get contact with related records
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Contact details }
+    patch:
+      tags: [Contacts]
+      summary: Update a contact
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email, nullable: true }
+                phone: { type: string, nullable: true }
+                companyId: { type: string, format: uuid, nullable: true }
+      responses:
+        '200': { description: Updated contact }
+    delete:
+      tags: [Contacts]
+      summary: Archive a contact
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Archived contact }
+  /deals:
+    get:
+      tags: [Deals]
+      summary: List accessible deals
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - { name: search, in: query, schema: { type: string } }
+        - { name: stage, in: query, schema: { type: string, enum: [NEW_OPPORTUNITY, IN_DISCUSSION, PROPOSAL, NEGOTIATION, WON, LOST] } }
+        - { name: ownerId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Paginated deals }
+    post:
+      tags: [Deals]
+      summary: Create a deal
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, leadId]
+              properties:
+                title: { type: string }
+                value: { type: number, minimum: 0 }
+                expectedCloseDate: { type: string, format: date, nullable: true }
+                stage: { type: string, enum: [NEW_OPPORTUNITY, IN_DISCUSSION, PROPOSAL, NEGOTIATION, WON, LOST] }
+                leadId: { type: string, format: uuid }
+                companyId: { type: string, format: uuid, nullable: true }
+                contactId: { type: string, format: uuid, nullable: true }
+                ownerId: { type: string, format: uuid }
+      responses:
+        '201': { description: Created deal }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /deals/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Deals]
+      summary: Get deal with stage history
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Deal details }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    patch:
+      tags: [Deals]
+      summary: Update a deal or change its stage
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                value: { type: number, minimum: 0 }
+                expectedCloseDate: { type: string, format: date, nullable: true }
+                stage: { type: string, enum: [NEW_OPPORTUNITY, IN_DISCUSSION, PROPOSAL, NEGOTIATION, WON, LOST] }
+                ownerId: { type: string, format: uuid }
+      responses:
+        '200': { description: Updated deal; stage changes append stage history }
+        '400': { description: Invalid stage transition or input }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Deals]
+      summary: Archive a deal
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Archived deal }
+  /deals/{id}/stage:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Deals]
+      summary: Change a deal stage and record stage history
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage]
+              properties:
+                stage: { type: string, enum: [NEW_OPPORTUNITY, IN_DISCUSSION, PROPOSAL, NEGOTIATION, WON, LOST] }
+      responses:
+        '200': { description: Stage changed and history recorded transactionally }
+        '400': { description: Invalid stage transition }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /tasks:
+    get:
+      tags: [Tasks]
+      summary: List accessible tasks
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, COMPLETED, CANCELLED] } }
+      responses:
+        '200': { description: Paginated tasks }
+    post:
+      tags: [Tasks]
+      summary: Create a task
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, dueDate, assigneeId]
+              properties:
+                title: { type: string }
+                description: { type: string, nullable: true }
+                dueDate: { type: string, format: date-time }
+                assigneeId: { type: string, format: uuid }
+                leadId: { type: string, format: uuid, nullable: true }
+                contactId: { type: string, format: uuid, nullable: true }
+                dealId: { type: string, format: uuid, nullable: true }
+      responses:
+        '201': { description: Created task }
+  /tasks/upcoming:
+    get:
+      tags: [Tasks]
+      summary: List upcoming tasks
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Upcoming tasks }
+  /tasks/overdue:
+    get:
+      tags: [Tasks]
+      summary: List overdue pending tasks
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Overdue tasks }
+  /tasks/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Tasks]
+      summary: Get a task
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Task }
+    patch:
+      tags: [Tasks]
+      summary: Update a task
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                description: { type: string, nullable: true }
+                dueDate: { type: string, format: date-time }
+                status: { type: string, enum: [PENDING, COMPLETED, CANCELLED] }
+                assigneeId: { type: string, format: uuid }
+      responses:
+        '200': { description: Updated task }
+    delete:
+      tags: [Tasks]
+      summary: Delete a task
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Deleted task }
+  /tasks/{id}/status:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Tasks]
+      summary: Change task status
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [PENDING, COMPLETED, CANCELLED] }
+      responses:
+        '200': { description: Updated task status }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /activities:
+    get:
+      tags: [Activities]
+      summary: List accessible activities
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - { name: leadId, in: query, schema: { type: string, format: uuid } }
+        - { name: dealId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Paginated activities }
+    post:
+      tags: [Activities]
+      summary: Add an activity note or event
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                type: { type: string, enum: [NOTE, CALL, EMAIL, MEETING] }
+                content: { type: string }
+                leadId: { type: string, format: uuid, nullable: true }
+                dealId: { type: string, format: uuid, nullable: true }
+      responses:
+        '201': { description: Created activity }
+  /activities/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    delete:
+      tags: [Activities]
+      summary: Delete an activity
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Deleted activity }
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Get dashboard metrics
+      description: Admins see team-wide metrics; reps see only their own records.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { description: Lead counts, pipeline, won value and task metrics }
+        '400': { $ref: '#/components/responses/BadRequest' }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: crm_token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    SortBy:
+      name: sortBy
+      in: query
+      schema: { type: string }
+    SortOrder:
+      name: sortOrder
+      in: query
+      schema: { type: string, enum: [asc, desc], default: desc }
+  responses:
+    BadRequest:
+      description: Invalid request or validation error
+    Unauthorized:
+      description: Authentication required
+    Forbidden:
+      description: Authenticated user lacks access
+    NotFound:
+      description: Resource not found

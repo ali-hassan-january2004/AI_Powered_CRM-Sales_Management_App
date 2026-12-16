@@ -13,6 +13,7 @@ import LeadDetailPage from './pages/LeadDetailPage';
 import LeadsPage from './pages/LeadsPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+import TasksPage from './pages/TasksPage';
 import UsersPage from './pages/UsersPage';
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="leads/:id" element={<LeadDetailPage />} />
           <Route path="deals" element={<DealsPage />} />
           <Route path="deals/:id" element={<DealDetailPage />} />
+          <Route path="tasks" element={<TasksPage />} />
           <Route path="companies" element={<CompaniesPage />} />
           <Route path="companies/:id" element={<CompanyDetailPage />} />
           <Route path="contacts" element={<ContactsPage />} />

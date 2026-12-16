@@ -10,6 +10,7 @@ export type DealStage =
   | 'NEGOTIATION'
   | 'WON'
   | 'LOST';
+export type TaskStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
 
 export interface User {
   id: string;
@@ -203,6 +204,26 @@ export interface Deal {
 
 export interface DealDetail extends Deal {
   stageHistory: DealStageHistoryEntry[];
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string | null;
+  dueDate: string;
+  status: TaskStatus;
+  completedAt: string | null;
+  automationKey: string | null;
+  assigneeId: string;
+  leadId: string | null;
+  contactId: string | null;
+  dealId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  assignee: UserRef;
+  lead: { id: string; name: string; email: string } | null;
+  contact: { id: string; name: string; email: string | null } | null;
+  deal: { id: string; title: string; stage: DealStage } | null;
 }
 
 export interface ApiSuccess<T> {

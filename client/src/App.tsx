@@ -1,29 +1,29 @@
-import { useQuery } from '@tanstack/react-query';
-import { api } from './lib/api';
-
-interface HealthResponse {
-  status: string;
-  timestamp: string;
-  uptime: number;
-}
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+import DashboardPage from './pages/DashboardPage';
+import ForbiddenPage from './pages/ForbiddenPage';
+import LoginPage from './pages/LoginPage';
+import NotFoundPage from './pages/NotFoundPage';
+import UsersPage from './pages/UsersPage';
 
 export default function App() {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['health'],
-    queryFn: async () => (await api.get<HealthResponse>('/health')).data,
-  });
-
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="rounded-xl bg-white p-8 shadow">
-        <h1 className="text-2xl font-semibold text-slate-900">CRM Sales App</h1>
-        <p className="mt-2 text-slate-600">
-          API status:{' '}
-          {isLoading && <span>checking...</span>}
-          {isError && <span className="text-red-600">unreachable</span>}
-          {data && <span className="font-medium text-green-600">{data.status}</span>}
-        </p>
-      </div>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="forbidden" element={<ForbiddenPage />} />
+
+          <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+            <Route path="users" element={<UsersPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }

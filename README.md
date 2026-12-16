@@ -5,6 +5,12 @@ follow-up tasks, dashboard metrics, and AI-assisted summaries and email drafts.
 
 **Stack:** PostgreSQL, Express (TypeScript), React (Vite + TypeScript), Node.js, Prisma, Tailwind CSS, Jest.
 
+## Live demo
+
+The production app is available at **https://crm-app-web-rosy.vercel.app**. It uses
+PostgreSQL hosted on Neon and contains synthetic demo data. Request reviewer login
+details from the repository owner; production credentials are shared privately.
+
 ## Prerequisites
 - Node.js 22 LTS, npm
 - PostgreSQL 15+
@@ -17,9 +23,10 @@ psql -U postgres -c "CREATE DATABASE crm_db;"
 
 # 2. Server
 cd server
-cp .env.example .env        # then edit DATABASE_URL and JWT_SECRET
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 npm install
-npx prisma migrate deploy   # or: npm run prisma:migrate (dev)
+# Set a strong SEED_ADMIN_PASSWORD in .env before seeding.
+npm run prisma:deploy       # or: npm run prisma:migrate (dev)
 npm run prisma:seed
 npm run dev                 # http://localhost:5000/api/health
 
@@ -46,13 +53,13 @@ npm test
 ```
 Tests refuse to run unless the database name contains "test", because they delete data.
 
-## Demo accounts (synthetic, created by the seed)
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@crm.test | value of `SEED_ADMIN_PASSWORD` (default `ChangeMe@123`) |
-| Sales rep | sara.khan@crm.test | `Rep@12345` |
-| Sales rep | ali.raza@crm.test | `Rep@12345` |
-| Sales rep (inactive) | maya.ahmed@crm.test | `Rep@12345` |
+## Demo accounts
+
+`npm run prisma:seed` creates synthetic accounts and records for a local
+development database. Those accounts are separate from production. The seed
+script contains the local fixture data; set a strong `SEED_ADMIN_PASSWORD` in
+`server/.env` before running it. Never reuse local seed credentials in production
+or publish production login credentials.
 
 ## API reference
 
@@ -74,8 +81,8 @@ ownership, authentication, and automation.
 ## Demo walkthrough
 
 1. Follow [Setup](#setup), then start the API and client in separate terminals.
-2. Sign in as `admin@crm.test` using the `SEED_ADMIN_PASSWORD` value (default:
-   `ChangeMe@123`).
+2. Set a strong `SEED_ADMIN_PASSWORD` in `server/.env`, seed the local database,
+   then sign in with the local seeded admin account.
 3. Open Leads and create a lead, or use the seeded lead list. Open a lead to see
    its company/contact links and activity history.
 4. Change a lead to **Qualified**. The API creates one follow-up task due within
@@ -84,11 +91,10 @@ ownership, authentication, and automation.
    is never sent automatically.
 6. Create a deal from the lead, move it through the pipeline, then view the
    dashboard's pipeline, won value, and task metrics.
-7. Sign in as `sara.khan@crm.test` (`Rep@12345`) to see rep-scoped records.
+7. Sign in with a local seeded sales rep account to see rep-scoped records.
 
 For a short API-based walkthrough, run `pwsh -File docs/demo.ps1` after setup.
-The script uses the seeded admin credentials from the environment, or the seed
-default if unset.
+Set the seeded admin credentials in the environment before running the script.
 
 ## Auth and user API
 | Method | Path | Access |

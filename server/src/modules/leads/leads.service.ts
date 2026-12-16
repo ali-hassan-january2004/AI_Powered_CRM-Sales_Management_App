@@ -1,10 +1,11 @@
-import { Prisma } from '@prisma/client';
+import { LeadStatus, Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma';
 import { AuthUser } from '../../middleware/authenticate';
 import { AppError } from '../../utils/AppError';
 import { assertCanAccess, isAdmin, ownerScope } from '../../utils/ownership';
 import { buildMeta, buildPagination } from '../../utils/pagination';
+import { ensureQualifiedLeadFollowup } from '../automation/qualifiedLead.automation';
 import {
   buildLeadEmailDraftPrompts,
   buildLeadSummaryPrompts,
@@ -13,7 +14,7 @@ import {
 import { generateAiText } from '../ai/ai.provider';
 import { CreateLeadInput, ListLeadsQuery, UpdateLeadInput } from './leads.schemas';
 import { leadsRepository } from './leads.repository';
-import { LeadRecord } from './leads.types';
+import { leadSelect, LeadRecord } from './leads.types';
 
 const leadEmailDraftSchema = z
   .object({
@@ -151,7 +152,7 @@ export async function createLead(actor: AuthUser, input: CreateLeadInput) {
     contactId: input.contactId,
   });
 
-  return leadsRepository.create({
+  const data = {
     name: input.name,
     email: input.email,
     phone: input.phone ?? null,
@@ -163,7 +164,17 @@ export async function createLead(actor: AuthUser, input: CreateLeadInput) {
     contactId: input.contactId ?? null,
     ownerId,
     createdById: actor.id,
-  });
+  };
+
+  if (input.status === LeadStatus.QUALIFIED) {
+    return prisma.$transaction(async (tx) => {
+      const lead = await tx.lead.create({ data, select: leadSelect });
+      await ensureQualifiedLeadFollowup(lead, actor.id, tx);
+      return lead;
+    });
+  }
+
+  return leadsRepository.create(data);
 }
 
 export async function updateLead(actor: AuthUser, id: string, input: UpdateLeadInput) {
@@ -178,6 +189,14 @@ export async function updateLead(actor: AuthUser, id: string, input: UpdateLeadI
     companyId: input.companyId,
     contactId: input.contactId,
   });
+
+  if (input.status === LeadStatus.QUALIFIED && existing.status !== LeadStatus.QUALIFIED) {
+    return prisma.$transaction(async (tx) => {
+      const lead = await tx.lead.update({ where: { id }, data: input, select: leadSelect });
+      await ensureQualifiedLeadFollowup(lead, actor.id, tx);
+      return lead;
+    });
+  }
 
   return leadsRepository.update(id, input);
 }

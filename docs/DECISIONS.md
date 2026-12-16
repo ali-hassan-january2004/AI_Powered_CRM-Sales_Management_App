@@ -13,7 +13,7 @@ Decisions taken where the requirements leave room for interpretation.
 | Overdue tasks | Computed, not stored: `status = PENDING AND dueDate < now()`. |
 | Task/activity links | DB CHECK constraints require at least one linked record. |
 | Companies/contacts visibility | Shared directory readable by authenticated users. Edit/archive limited to Admin or the creator (`createdById`). Leads, deals and tasks are strictly owner-scoped. |
-| Automation | Qualified lead creates a follow-up task. Duplicates prevented by a unique `tasks.automationKey` (e.g. `lead-qualified:<leadId>`). |
+| Automation | A newly qualified lead creates a follow-up task due within 24 hours, assigned to its active owner or otherwise the user who qualified it. Duplicates are prevented by the unique `tasks.automationKey` (e.g. `lead-qualified:<leadId>`). |
 | IDs | UUID strings, so IDs are not guessable. |
 | Passwords | bcrypt hash (`bcryptjs`), configurable rounds. |
 | Auth transport | JWT in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production). JavaScript cannot read it. Logout clears the cookie server-side. |

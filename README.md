@@ -37,14 +37,32 @@ npm run dev                 # http://localhost:5173
 | `npm test` | Run Jest tests |
 | `npm run typecheck` | TypeScript check |
 
-## Seeded demo accounts
+## Testing
+```bash
+cd server
+cp .env.test.example .env.test     # point DATABASE_URL at a separate crm_test database
+npm run test:setup                 # apply migrations to the test database
+npm test
+```
+Tests refuse to run unless the database name contains "test", because they delete data.
 
-| Account | Email | Password | Status |
-|---|---|---|---|
-| Admin | `admin@crm.test` | `ChangeMe@123` | Active |
-| Sara | `sara.khan@crm.test` | `Rep@12345` | Active |
-| Ali | `ali.raza@crm.test` | `Rep@12345` | Active |
-| Maya | `maya.ahmed@crm.test` | `Rep@12345` | Inactive |
+## Demo accounts (synthetic, created by the seed)
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@crm.test | value of `SEED_ADMIN_PASSWORD` (default `ChangeMe@123`) |
+| Sales rep | sara.khan@crm.test | `Rep@12345` |
+| Sales rep | ali.raza@crm.test | `Rep@12345` |
+| Sales rep (inactive) | maya.ahmed@crm.test | `Rep@12345` |
+
+## Auth and user API
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/auth/login` | Public (rate limited) |
+| POST | `/api/auth/logout` | Public |
+| GET | `/api/auth/me` | Authenticated |
+| GET, POST | `/api/users` | Admin |
+| GET, PATCH | `/api/users/:id` | Admin |
+| PATCH | `/api/users/:id/status` | Admin |
 
 ## Environment variables
 See `server/.env.example`. Never commit a real `.env`.

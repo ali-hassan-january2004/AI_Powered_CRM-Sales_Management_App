@@ -16,3 +16,12 @@ Decisions taken where the requirements leave room for interpretation.
 | Automation | Qualified lead creates a follow-up task. Duplicates prevented by a unique `tasks.automationKey` (e.g. `lead-qualified:<leadId>`). |
 | IDs | UUID strings, so IDs are not guessable. |
 | Passwords | bcrypt hash (`bcryptjs`), configurable rounds. |
+| Auth transport | JWT in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production). JavaScript cannot read it. Logout clears the cookie server-side. |
+| Token contents | Only the user id (`sub`). Role and `isActive` are loaded from the DB on every request, so deactivation and role changes apply immediately. |
+| Login errors | One generic "Invalid email or password" for unknown email and wrong password, plus a dummy bcrypt comparison to even out timing. Deactivated accounts get a clear 403 only after a correct password. |
+| Brute force | `express-rate-limit` on `/auth/login` (10 per 15 minutes in production). |
+| Password policy | 8 to 72 characters (bcrypt limit), at least one letter and one number. |
+| Mass assignment | Request schemas are `.strict()`. Unknown fields such as `role` are rejected with 400. |
+| Authorization layers | `authenticate` (who), `requireRole` (what kind of user), `ownerScope`/`assigneeScope` for lists and `assertCanAccess` for single records (which records). All enforced in the backend. |
+| Ownership denial | Returns 403. IDs are UUIDs, so existence cannot be guessed. Unassigned leads are admin-only. |
+| User management rules | Admins can create sales reps only (never other admins), cannot deactivate themselves, and can edit name/email but not roles. |

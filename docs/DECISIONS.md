@@ -25,3 +25,5 @@ Decisions taken where the requirements leave room for interpretation.
 | Authorization layers | `authenticate` (who), `requireRole` (what kind of user), `ownerScope`/`assigneeScope` for lists and `assertCanAccess` for single records (which records). All enforced in the backend. |
 | Ownership denial | Returns 403. IDs are UUIDs, so existence cannot be guessed. Unassigned leads are admin-only. |
 | User management rules | Admins can create sales reps only (never other admins), cannot deactivate themselves, and can edit name/email but not roles. |
+| AI provider | Use the OpenAI Chat Completions API with `gpt-4o-mini`; credentials stay in local environment configuration and requests use a bounded timeout. |
+| AI data and actions | Send only the lead facts needed for generation (not email/phone); generated email drafts stay editable and are never sent automatically. |

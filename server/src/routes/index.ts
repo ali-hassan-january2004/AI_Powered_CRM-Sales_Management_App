@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { activitiesRouter } from '../modules/activities/activities.routes';
 import { authRouter } from '../modules/auth/auth.routes';
 import { companiesRouter } from '../modules/companies/companies.routes';
 import { contactsRouter } from '../modules/contacts/contacts.routes';
@@ -18,3 +19,4 @@ apiRouter.use('/companies', companiesRouter);
 apiRouter.use('/contacts', contactsRouter);
 apiRouter.use('/deals', dealsRouter);
 apiRouter.use('/tasks', tasksRouter);
+apiRouter.use('/activities', activitiesRouter);

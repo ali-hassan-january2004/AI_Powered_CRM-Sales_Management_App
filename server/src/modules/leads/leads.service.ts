@@ -1,13 +1,37 @@
 import { Prisma } from '@prisma/client';
+import { z } from 'zod';
 import { prisma } from '../../lib/prisma';
 import { AuthUser } from '../../middleware/authenticate';
 import { AppError } from '../../utils/AppError';
 import { assertCanAccess, isAdmin, ownerScope } from '../../utils/ownership';
 import { buildMeta, buildPagination } from '../../utils/pagination';
-import { buildLeadSummaryPrompts } from '../ai/ai.prompts';
+import {
+  buildLeadEmailDraftPrompts,
+  buildLeadSummaryPrompts,
+  type LeadAiFacts,
+} from '../ai/ai.prompts';
 import { generateAiText } from '../ai/ai.provider';
 import { CreateLeadInput, ListLeadsQuery, UpdateLeadInput } from './leads.schemas';
 import { leadsRepository } from './leads.repository';
+import { LeadRecord } from './leads.types';
+
+const leadEmailDraftSchema = z
+  .object({
+    subject: z.string().trim().min(1),
+    body: z.string().trim().min(1),
+  })
+  .strict();
+
+function getLeadAiFacts(lead: LeadRecord): LeadAiFacts {
+  return {
+    name: lead.name,
+    status: lead.status,
+    source: lead.source,
+    priority: lead.priority,
+    notes: lead.notes,
+    company: lead.company ? { name: lead.company.name, industry: lead.company.industry } : null,
+  };
+}
 
 async function validateLeadRelations(input: {
   ownerId?: string | null;
@@ -91,17 +115,28 @@ export async function getLead(actor: AuthUser, id: string) {
 
 export async function generateLeadSummary(actor: AuthUser, id: string) {
   const lead = await getLead(actor, id);
-  const prompts = buildLeadSummaryPrompts({
-    name: lead.name,
-    status: lead.status,
-    source: lead.source,
-    priority: lead.priority,
-    notes: lead.notes,
-    company: lead.company
-      ? { name: lead.company.name, industry: lead.company.industry }
-      : null,
+  return generateAiText(buildLeadSummaryPrompts(getLeadAiFacts(lead)));
+}
+
+export async function generateLeadEmailDraft(actor: AuthUser, id: string) {
+  const lead = await getLead(actor, id);
+  const content = await generateAiText({
+    ...buildLeadEmailDraftPrompts(getLeadAiFacts(lead)),
+    responseFormat: 'json_object',
   });
-  return generateAiText(prompts);
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    throw new AppError(502, 'AI provider returned an invalid email draft', 'AI_INVALID_RESPONSE');
+  }
+
+  const result = leadEmailDraftSchema.safeParse(parsed);
+  if (!result.success) {
+    throw new AppError(502, 'AI provider returned an invalid email draft', 'AI_INVALID_RESPONSE');
+  }
+  return result.data;
 }
 
 export async function createLead(actor: AuthUser, input: CreateLeadInput) {

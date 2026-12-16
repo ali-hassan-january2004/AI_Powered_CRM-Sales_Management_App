@@ -9,6 +9,7 @@ import { notFound } from './middleware/notFound';
 import { errorHandler } from './middleware/errorHandler';
 
 export const app = express();
+export default app;
 
 app.set('trust proxy', env.TRUST_PROXY_HOPS);
 app.use(helmet());

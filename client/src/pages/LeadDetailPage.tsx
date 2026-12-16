@@ -7,6 +7,7 @@ import { useAuth } from '../features/auth/useAuth';
 import {
   archiveLead,
   formatLeadSource,
+  generateLeadEmailDraft,
   generateLeadSummary,
   getLead,
   updateLead,
@@ -52,6 +53,71 @@ function LeadSummaryPanel({ leadId }: { leadId: string }) {
             Generate a concise summary from the lead&apos;s available details.
           </p>
         )
+      )}
+    </div>
+  );
+}
+
+function LeadEmailDraftPanel({ leadId }: { leadId: string }) {
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [hasDraft, setHasDraft] = useState(false);
+  const draftMutation = useMutation({
+    mutationFn: () => generateLeadEmailDraft(leadId),
+    onSuccess: (draft) => {
+      setSubject(draft.subject);
+      setBody(draft.body);
+      setHasDraft(true);
+    },
+  });
+
+  return (
+    <div className="space-y-3 rounded-xl bg-white p-6 shadow">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-medium text-slate-900">AI email draft</h2>
+        <button
+          type="button"
+          disabled={draftMutation.isPending}
+          onClick={() => draftMutation.mutate()}
+          className="rounded-md border px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+        >
+          {draftMutation.isPending ? 'Generating...' : hasDraft ? 'Regenerate' : 'Generate draft'}
+        </button>
+      </div>
+      {draftMutation.isError && (
+        <p role="alert" className="text-sm text-red-700">
+          {getErrorMessage(draftMutation.error, 'Could not generate an email draft.')}
+        </p>
+      )}
+      {hasDraft ? (
+        <div className="space-y-3">
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium text-slate-700">Subject</span>
+            <input
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
+              className="w-full rounded-md border px-3 py-2 text-slate-900"
+            />
+          </label>
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium text-slate-700">Body</span>
+            <textarea
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              rows={7}
+              className="w-full rounded-md border px-3 py-2 text-slate-900"
+            />
+          </label>
+        </div>
+      ) : (
+        !draftMutation.isError && (
+          <p className="text-sm text-slate-500">
+            Generate an editable follow-up draft. It will never be sent automatically.
+          </p>
+        )
+      )}
+      {hasDraft && (
+        <p className="text-xs text-slate-500">This draft is not sent automatically.</p>
       )}
     </div>
   );
@@ -274,6 +340,7 @@ export default function LeadDetailPage() {
             </div>
 
             <LeadSummaryPanel key={lead.id} leadId={lead.id} />
+            <LeadEmailDraftPanel key={lead.id} leadId={lead.id} />
           </div>
 
           <div className="md:col-span-3">

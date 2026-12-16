@@ -78,6 +78,13 @@ export async function generateLeadSummary(id: string) {
   return res.data.data.summary;
 }
 
+export async function generateLeadEmailDraft(id: string) {
+  const res = await api.post<ApiSuccess<{ subject: string; body: string }>>(
+    `/leads/${id}/ai-email-draft`,
+  );
+  return res.data.data;
+}
+
 export async function createLead(payload: LeadPayload) {
   const res = await api.post<ApiSuccess<Lead>>('/leads', payload);
   return res.data.data;

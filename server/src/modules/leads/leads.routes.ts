@@ -16,6 +16,11 @@ leadsRouter.post(
   validate({ params: idParamSchema }),
   leadsController.generateSummary,
 );
+leadsRouter.post(
+  '/:id/ai-email-draft',
+  validate({ params: idParamSchema }),
+  leadsController.generateEmailDraft,
+);
 leadsRouter.get('/:id', validate({ params: idParamSchema }), leadsController.getById);
 leadsRouter.patch(
   '/:id',

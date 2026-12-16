@@ -3,6 +3,8 @@ import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardPage from './pages/DashboardPage';
 import ForbiddenPage from './pages/ForbiddenPage';
+import LeadDetailPage from './pages/LeadDetailPage';
+import LeadsPage from './pages/LeadsPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 import UsersPage from './pages/UsersPage';
@@ -15,6 +17,8 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="leads" element={<LeadsPage />} />
+          <Route path="leads/:id" element={<LeadDetailPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
 
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
